@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Status — Glowcarebyfs</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff6ea;color:#291c27;font-family:Arial,sans-serif;padding:20px}
+.card{width:min(560px,100%);background:#fff;border-radius:30px;padding:34px;text-align:center;box-shadow:0 20px 60px rgba(41,28,39,.13)}
+h1{color:#ff5e8b}.status{font-weight:800;font-size:18px;margin:18px 0}.btn{display:inline-block;background:#ff5e8b;color:#fff;padding:13px 22px;border-radius:999px;text-decoration:none;font-weight:800}
+</style></head>
+<body><main class="card"><div style="font-size:56px">🧁</div><h1>Checking your card payment…</h1><p id="message">Please keep this page open for a moment.</p><div class="status" id="status">Processing</div><a class="btn" href="/">Back to the bakery</a></main>
+<script>
+const qs=new URLSearchParams(location.search);
+const order=qs.get('order'), key=qs.get('key');
+let attempts=0;
+async function check(){
+  attempts++;
+  try{
+    const res=await fetch(`/.netlify/functions/order-status?order=${encodeURIComponent(order)}&key=${encodeURIComponent(key)}`);
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||'Could not check payment.');
+    const o=data.order;
+    if(o.payment_status==='paid'){
+      document.getElementById('status').textContent='Payment successful';
+      document.getElementById('message').textContent=`Your sweet order ${o.order_number} is confirmed and now being prepared with love.`;
+      localStorage.removeItem('glowcare-pending-cart');
+      return;
+    }
+    if(o.payment_status==='failed'){
+      document.getElementById('status').textContent='Payment was not completed';
+      document.getElementById('message').textContent='Your card was not charged. You can return and try again.';
+      return;
+    }
+    document.getElementById('status').textContent='Waiting for confirmation';
+    if(attempts<12) setTimeout(check,2500);
+    else document.getElementById('message').textContent='Payment confirmation is taking longer than usual. Save your order number and contact support.';
+  }catch(e){
+    document.getElementById('status').textContent='Unable to confirm yet';
+    document.getElementById('message').textContent=e.message;
+  }
+}
+check();
+</script></body></html>

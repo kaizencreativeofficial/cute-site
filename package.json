@@ -1,0 +1,11 @@
+{
+  "name": "glowcarebyfs-card-store",
+  "private": true,
+  "version": "3.0.0",
+  "dependencies": {
+    "@sfpy/node-sdk": "^1.0.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "resend": "^6.0.0",
+    "twilio": "^5.0.0"
+  }
+}
